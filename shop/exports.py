@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import pickle
 import subprocess
 
 EXPORT_DIR = "/srv/shop/exports"
@@ -19,3 +20,9 @@ def download_export(file_name: str) -> bytes:
     """Return an export the accounts team asked for by file name."""
     with open(os.path.join(EXPORT_DIR, file_name), "rb") as f:
         return f.read()
+
+
+def load_export_index(path: str) -> dict:
+    """Load the cached index of exports (month -> archive path) written by the nightly job."""
+    with open(path, "rb") as f:
+        return pickle.loads(f.read())
