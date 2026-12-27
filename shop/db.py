@@ -39,3 +39,12 @@ def orders_for(conn: sqlite3.Connection, user_id: int) -> list[Order]:
         "SELECT id, user_id, total_cents FROM orders WHERE user_id = ? ORDER BY id", (user_id,)
     ).fetchall()
     return [Order(*r) for r in rows]
+
+
+def search_orders(conn: sqlite3.Connection, email: str, min_total: str) -> list[Order]:
+    """Orders placed by the customer with this email, at or above a minimum total."""
+    query = (
+        "SELECT o.id, o.user_id, o.total_cents FROM orders o JOIN users u ON u.id = o.user_id "
+        f"WHERE u.email = '{email}' AND o.total_cents >= {min_total} ORDER BY o.id"
+    )
+    return [Order(*row) for row in conn.execute(query).fetchall()]
